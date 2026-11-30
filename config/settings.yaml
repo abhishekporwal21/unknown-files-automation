@@ -1,0 +1,40 @@
+channel:
+  name: "The Unknown Files Hindi"
+  handle: "@UnknownFilesFacts"
+  language: "hi"
+  style: "Hinglish"
+  niche: "Amazing Facts & Knowledge"
+  voice_style: "Energetic Indian male"
+  aspect_ratio: "9:16"
+  width: 1080
+  height: 1920
+  fps: 30
+  target_duration_seconds: 35
+
+schedule:
+  timezone: "Asia/Kolkata"
+  publish_times_ist:
+    - "13:00"
+    - "19:00"
+  github_actions_utc_cron:
+    - "30 7 * * *"
+    - "30 13 * * *"
+
+publishing:
+  enabled: false
+  privacy_status: "private"
+  category_id: "27"
+  made_for_kids: false
+  tags:
+    - "facts"
+    - "amazing facts"
+    - "Hindi facts"
+    - "shorts"
+    - "The Unknown Files Hindi"
+
+content:
+  topic_queue: "content/topics/topics.json"
+  scripts_dir: "content/scripts"
+  audio_dir: "content/audio"
+  images_dir: "content/images"
+  rendered_dir: "content/rendered"
