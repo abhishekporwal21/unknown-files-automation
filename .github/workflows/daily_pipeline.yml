@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Do not upload to YouTube"
+        description: "Build a labelled test placeholder without uploading"
         required: true
         type: boolean
         default: true
@@ -21,9 +21,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,23 +34,29 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install FFmpeg
+      - name: Install media dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-core
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Run pipeline
+      - name: Run production pipeline
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_TEXT_MODEL: ${{ vars.OPENAI_TEXT_MODEL || 'gpt-5.4-mini' }}
+          OPENAI_IMAGE_MODEL: ${{ vars.OPENAI_IMAGE_MODEL || 'gpt-image-2.5-flare' }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID || 'eleven_v4' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          ENABLE_YOUTUBE_PUBLISH: ${{ vars.ENABLE_YOUTUBE_PUBLISH }}
-          PUBLISH_PRIVACY: ${{ vars.PUBLISH_PRIVACY }}
+          ENABLE_YOUTUBE_PUBLISH: ${{ vars.ENABLE_YOUTUBE_PUBLISH || 'false' }}
+          PUBLISH_PRIVACY: ${{ vars.PUBLISH_PRIVACY || 'private' }}
+          PIPELINE_SLOT: ${{ github.event.schedule == '30 7 * * *' && '1' || '2' }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m app.main --dry-run
@@ -58,13 +64,15 @@ jobs:
             python -m app.main
           fi
 
-      - name: Upload generated files for review
+      - name: Upload generated production assets
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shorts-build-${{ github.run_number }}
+          name: unknown-files-short-${{ github.run_number }}
           path: |
             content/scripts/*.json
+            content/audio/*.mp3
+            content/images/*.png
             content/rendered/*.mp4
           if-no-files-found: warn
           retention-days: 7
