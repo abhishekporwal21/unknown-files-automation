@@ -41,8 +41,8 @@ def choose_topic(settings: dict) -> dict:
         slot = "1" if now.hour < 16 else "2"
 
     # Consecutive daily slots select different queued topics when at least two exist.
-    base_index = now.date().toordinal() % len(queued)
-    index = (base_index + int(slot) - 1) % len(queued)
+    # Two consecutive indices per day prevent the second slot from repeating tomorrow's first.
+    index = (now.date().toordinal() * 2 + int(slot) - 1) % len(queued)
     return queued[index]
 
 
