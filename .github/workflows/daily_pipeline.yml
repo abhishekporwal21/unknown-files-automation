@@ -1,0 +1,70 @@
+name: Daily Shorts Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Do not upload to YouTube"
+        required: true
+        type: boolean
+        default: true
+  schedule:
+    # 13:00 and 19:00 IST = 07:30 and 13:30 UTC
+    - cron: "30 7 * * *"
+    - cron: "30 13 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shorts-pipeline-${{ github.event.schedule || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          ENABLE_YOUTUBE_PUBLISH: ${{ vars.ENABLE_YOUTUBE_PUBLISH }}
+          PUBLISH_PRIVACY: ${{ vars.PUBLISH_PRIVACY }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python -m app.main --dry-run
+          else
+            python -m app.main
+          fi
+
+      - name: Upload generated files for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-build-${{ github.run_number }}
+          path: |
+            content/scripts/*.json
+            content/rendered/*.mp4
+          if-no-files-found: warn
+          retention-days: 7
