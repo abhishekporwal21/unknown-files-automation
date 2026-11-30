@@ -69,6 +69,7 @@ Accuracy rules:
             "tools": [{"type": "web_search"}],
             "input": prompt,
             "max_output_tokens": 2200,
+            "text": {"format": {"type": "json_object"}},
         },
         timeout=150,
     )
