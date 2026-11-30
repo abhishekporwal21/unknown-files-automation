@@ -25,5 +25,158 @@
     "source_urls": [
       "https://ocean.si.edu/ocean-life/invertebrates/octopuses"
     ]
+  },
+  {
+    "id": "uranus-tilt",
+    "topic": "Uranus rotates on a dramatically tilted axis",
+    "angle": "Why the planet seems to roll around the Sun",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/uranus/"
+    ]
+  },
+  {
+    "id": "saturn-hexagon",
+    "topic": "Saturn has a persistent six-sided jet stream near its north pole",
+    "angle": "The strange geometric weather pattern at Saturn",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/saturn/"
+    ]
+  },
+  {
+    "id": "titan-lakes",
+    "topic": "Saturn's moon Titan has lakes and seas of liquid hydrocarbons",
+    "angle": "A world with rivers and lakes made from substances unlike Earth's",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/saturn/moons/titan/"
+    ]
+  },
+  {
+    "id": "europa-ocean",
+    "topic": "Jupiter's moon Europa may contain a global ocean beneath its icy crust",
+    "angle": "What scientists look for beneath Europa's ice",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/jupiter/moons/europa/"
+    ]
+  },
+  {
+    "id": "mercury-solar-day",
+    "topic": "A solar day on Mercury lasts longer than its year",
+    "angle": "Mercury's unusual spin-orbit rhythm",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/mercury/"
+    ]
+  },
+  {
+    "id": "neptune-winds",
+    "topic": "Neptune has some of the fastest winds measured in the Solar System",
+    "angle": "How an extremely distant planet can have violent weather",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/neptune/"
+    ]
+  },
+  {
+    "id": "iss-orbit",
+    "topic": "The International Space Station circles Earth roughly every 90 minutes",
+    "angle": "How many sunrises astronauts can see in one day",
+    "status": "queued",
+    "source_urls": [
+      "https://www.nasa.gov/international-space-station/"
+    ]
+  },
+  {
+    "id": "olympus-mons",
+    "topic": "Olympus Mons on Mars is the tallest known volcano in the Solar System",
+    "angle": "How huge a volcano can grow on another world",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/mars/"
+    ]
+  },
+  {
+    "id": "pluto-heart",
+    "topic": "Pluto has a large heart-shaped surface region",
+    "angle": "The icy region that became one of Pluto's iconic features",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/dwarf-planets/pluto/"
+    ]
+  },
+  {
+    "id": "sunlight-travel",
+    "topic": "Sunlight takes about eight minutes to reach Earth",
+    "angle": "Why looking at the Sun means seeing it in the recent past",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/sun/"
+    ]
+  },
+  {
+    "id": "jupiter-red-spot",
+    "topic": "Jupiter's Great Red Spot is a giant long-lived storm",
+    "angle": "A storm system that has been observed for centuries",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/jupiter/"
+    ]
+  },
+  {
+    "id": "moon-recession",
+    "topic": "The Moon is slowly moving away from Earth",
+    "angle": "How lunar laser ranging measures the changing distance",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/moon/"
+    ]
+  },
+  {
+    "id": "moonquakes",
+    "topic": "The Moon experiences moonquakes",
+    "angle": "What Apollo instruments revealed about seismic activity on the Moon",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/moon/"
+    ]
+  },
+  {
+    "id": "earth-magnetic-field",
+    "topic": "Earth's magnetic field helps shield the planet from charged particles",
+    "angle": "The invisible bubble around Earth",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/earth/"
+    ]
+  },
+  {
+    "id": "sun-corona",
+    "topic": "The Sun's outer atmosphere is much hotter than its visible surface",
+    "angle": "The mystery of why the solar corona is so hot",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/sun/"
+    ]
+  },
+  {
+    "id": "mars-dust-devils",
+    "topic": "Dust devils can form on Mars",
+    "angle": "How winds lift dust into spinning columns on another planet",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/mars/"
+    ]
+  },
+  {
+    "id": "jupiter-moons",
+    "topic": "Jupiter has a system of many moons with very different worlds",
+    "angle": "From volcanic Io to icy Europa",
+    "status": "queued",
+    "source_urls": [
+      "https://science.nasa.gov/jupiter/moons/"
+    ]
   }
 ]
