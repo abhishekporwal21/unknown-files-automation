@@ -1,6 +1,7 @@
 channel:
   name: "The Unknown Files Hindi"
   handle: "@UnknownFilesFacts"
+  youtube_channel_id: "UCdrBq-tw4_XL-Wllh8t5YrA"
   language: "hi"
   style: "Hinglish"
   niche: "Amazing Facts & Knowledge"
@@ -9,7 +10,7 @@ channel:
   width: 1080
   height: 1920
   fps: 30
-  target_duration_seconds: 35
+  target_duration_seconds: 38
 
 schedule:
   timezone: "Asia/Kolkata"
@@ -25,6 +26,7 @@ publishing:
   privacy_status: "private"
   category_id: "27"
   made_for_kids: false
+  contains_synthetic_media: true
   tags:
     - "facts"
     - "amazing facts"
