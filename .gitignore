@@ -1,0 +1,15 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+content/audio/*
+content/images/*
+content/rendered/*
+content/scripts/*
+!content/**/.gitkeep
+token.json
+credentials.json
+client_secret*.json
