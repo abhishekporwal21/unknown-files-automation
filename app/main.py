@@ -6,8 +6,9 @@ import logging
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import yaml
 from dotenv import load_dotenv
@@ -31,55 +32,59 @@ def choose_topic(settings: dict) -> dict:
     topics = json.loads(queue_path.read_text(encoding="utf-8"))
     queued = [item for item in topics if item.get("status") == "queued"]
     if not queued:
-        raise RuntimeError("No queued topics available. Add topics to content/topics/topics.json.")
-    return queued[0]
+        raise RuntimeError("No queued topics available. Add researched topics to content/topics/topics.json.")
+
+    timezone_name = settings["schedule"].get("timezone", "Asia/Kolkata")
+    now = datetime.now(ZoneInfo(timezone_name))
+    slot = os.getenv("PIPELINE_SLOT")
+    if slot not in {"1", "2"}:
+        slot = "1" if now.hour < 16 else "2"
+
+    # Consecutive daily slots select different queued topics when at least two exist.
+    base_index = now.date().toordinal() % len(queued)
+    index = (base_index + int(slot) - 1) % len(queued)
+    return queued[index]
 
 
-def create_script(topic: dict, settings: dict) -> dict:
-    # Safe deterministic starter script. Replace with reviewed LLM generation when configured.
-    title = f"{topic['topic']} 😱 | Amazing Facts #Shorts"
-    narration = (
-        f"Kya aap jaante hain? {topic['topic']}. "
-        f"{topic.get('angle', 'Iske peeche ki science kaafi interesting hai.')} "
-        "Aise hi verified facts ke liye The Unknown Files Hindi ko follow karein!"
-    )
+def create_dry_run_script(topic: dict, settings: dict) -> dict:
     return {
-        "title": title[:100],
+        "title": f"{topic['topic']} 😱 | Amazing Facts #Shorts"[:100],
         "description": (
             f"{topic['topic']}\n\n"
-            "More amazing facts in Hindi. Subscribe to The Unknown Files Hindi.\n"
+            "Sample dry-run only. Review all claims and sources before publishing.\n"
             "#Shorts #HindiFacts #AmazingFacts"
         ),
         "tags": settings["publishing"]["tags"],
-        "narration": narration,
+        "narration": f"Kya aap jaante hain? {topic['topic']}. "
+                     f"{topic.get('angle', 'Iske peeche ki science interesting hai.')} "
+                     "Aise hi facts ke liye The Unknown Files Hindi ko follow karein!",
         "source_urls": topic.get("source_urls", []),
         "fact_check_required": True,
+        "dry_run_sample": True,
     }
 
 
 def write_script(topic: dict, script: dict, settings: dict) -> Path:
     out = ROOT / settings["content"]["scripts_dir"]
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"{slugify(topic['id'])}.json"
+    path = out / f"{slugify(topic['id'])}-{os.getenv('GITHUB_RUN_NUMBER', 'local')}.json"
     path.write_text(json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
 
 
-def render_placeholder_video(topic: dict, script: dict, settings: dict) -> Path:
-    """Render an honest text-card placeholder; replace with licensed/generated visuals for production."""
+def render_placeholder_video(topic: dict, settings: dict) -> Path:
+    """Render a labelled placeholder for safe testing; never treat it as production content."""
     out_dir = ROOT / settings["content"]["rendered_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    output = out_dir / f"{slugify(topic['id'])}.mp4"
+    output = out_dir / f"{slugify(topic['id'])}-dry-run.mp4"
     width = int(settings["channel"]["width"])
     height = int(settings["channel"]["height"])
     duration = int(settings["channel"]["target_duration_seconds"])
     drawtext = (
         "drawtext=text='THE UNKNOWN FILES':fontcolor=yellow:fontsize=58:"
         "x=(w-text_w)/2:y=h*0.18,"
-        "drawtext=text='FACT CHECK REQUIRED':fontcolor=white:fontsize=46:"
-        "x=(w-text_w)/2:y=h*0.42,"
-        "drawtext=text='See narration script in repository':fontcolor=white:fontsize=32:"
-        "x=(w-text_w)/2:y=h*0.55"
+        "drawtext=text='DRY RUN — NOT FOR PUBLISHING':fontcolor=white:fontsize=38:"
+        "x=(w-text_w)/2:y=h*0.42"
     )
     cmd = [
         "ffmpeg", "-y", "-f", "lavfi", "-i",
@@ -98,7 +103,7 @@ def render_placeholder_video(topic: dict, script: dict, settings: dict) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="The Unknown Files Hindi content pipeline")
-    parser.add_argument("--dry-run", action="store_true", help="Never upload to YouTube")
+    parser.add_argument("--dry-run", action="store_true", help="Create a labelled placeholder; never upload")
     parser.add_argument("--topic-id", help="Use a specific topic id from the topic queue")
     args = parser.parse_args()
 
@@ -111,19 +116,41 @@ def main() -> None:
         if topic is None:
             raise SystemExit(f"Unknown topic id: {args.topic_id}")
 
-    script = create_script(topic, settings)
+    if args.dry_run:
+        script = create_dry_run_script(topic, settings)
+        video_path = render_placeholder_video(topic, settings)
+    else:
+        from app.ai_pipeline import generate_script, generate_visual, generate_voice
+        from app.media import render_short
+
+        script = generate_script(topic, settings)
+        base = slugify(topic["id"]) + "-" + os.getenv("GITHUB_RUN_NUMBER", "local")
+        images_dir = ROOT / settings["content"]["images_dir"]
+        audio_dir = ROOT / settings["content"]["audio_dir"]
+        images_dir.mkdir(parents=True, exist_ok=True)
+        audio_dir.mkdir(parents=True, exist_ok=True)
+        image_path = generate_visual(script, settings, images_dir / f"{base}.png")
+        audio_path = generate_voice(script, settings, audio_dir / f"{base}.mp3")
+        video_path = render_short(
+            image_path, audio_path, script["narration"], settings,
+            ROOT / settings["content"]["rendered_dir"] / f"{base}.mp4",
+        )
+
     script_path = write_script(topic, script, settings)
-    video_path = render_placeholder_video(topic, script, settings)
     logging.info("Script: %s", script_path.relative_to(ROOT))
-    logging.info("Rendered placeholder: %s", video_path.relative_to(ROOT))
-    logging.info("Topic sources: %s", ", ".join(script["source_urls"]) or "none supplied")
+    logging.info("Video: %s", video_path.relative_to(ROOT))
+    logging.info("Source URLs: %s", ", ".join(script.get("source_urls", [])) or "none")
+    logging.warning("Generated factual content must be reviewed before public release.")
 
     publishing_enabled = os.getenv("ENABLE_YOUTUBE_PUBLISH", "false").lower() == "true"
+    if args.dry_run and publishing_enabled:
+        raise RuntimeError("Refusing to publish from a --dry-run execution.")
     if not args.dry_run and publishing_enabled:
         from app.youtube_publisher import upload_video
-        upload_video(video_path, script, settings)
+        video_id = upload_video(video_path, script, settings)
+        logging.info("Uploaded to YouTube: https://www.youtube.com/watch?v=%s", video_id)
     else:
-        logging.info("Upload skipped. Dry-run or publishing disabled.")
+        logging.info("YouTube upload skipped. Set ENABLE_YOUTUBE_PUBLISH=true only after validation.")
 
 
 if __name__ == "__main__":
