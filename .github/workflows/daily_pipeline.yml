@@ -1,6 +1,8 @@
 name: Daily Shorts Pipeline
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -21,7 +23,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate Python, config and topic queue
+        run: |
+          python -m compileall -q app
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import yaml
+          yaml.safe_load(Path("config/settings.yaml").read_text(encoding="utf-8"))
+          topics = json.loads(Path("content/topics/topics.json").read_text(encoding="utf-8"))
+          assert len(topics) >= 2, "At least two queued topics are needed for the two daily slots"
+          assert all(t.get("id") and t.get("topic") for t in topics)
+          print(f"Validated {len(topics)} topics and YAML configuration.")
+          PY
+
+      - name: Render dry-run sample
+        run: |
+          python -m app.main --dry-run
+          test -n "$(find content/rendered -name '*dry-run.mp4' -size +0c -print -quit)"
+
   build-and-publish:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
